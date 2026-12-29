@@ -167,17 +167,21 @@ body.locked .fullrows{display:none}
 .bk2{--accent:#3f5e63;--accent-soft:#e4ecec;--th-bg:#e8efee;--link:#2e5155}
 .bk3{--accent:#6a3f6a;--accent-soft:#efe3ef;--th-bg:#efe3ef;--link:#5a2f5a}
 @media print{.topbar,.side{display:none!important}body{padding-left:0!important}.book{display:block!important}}
-/* ===== 手机端：左侧栏手动收起/展开（不自动隐藏） ===== */
-#sideBtn{display:none}
+/* ===== 侧栏折叠：桌面与手机都能手动收起/展开，不自动关闭 ===== */
+:root{--sidew:180px}
+body{padding-left:0;transition:padding-left .2s ease}
+body.sideopen{padding-left:var(--sidew)}
+.side{transform:translateX(-106%);transition:transform .22s ease;box-shadow:2px 0 14px rgba(0,0,0,.16);z-index:81;padding-top:50px}
+body.sideopen .side{transform:none}
+.topbar{padding-left:58px}
+body.sideopen .topbar{padding-left:14px}
+#sideBtn{display:flex;align-items:center;justify-content:center;position:fixed;left:10px;top:9px;z-index:83;
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;
+  font-family:inherit;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 @media(max-width:560px){
   body{padding-left:0!important}
-  .topbar{padding-left:66px!important}
-  .side{width:160px;top:58px;bottom:auto;max-height:calc(100vh - 70px);overflow-y:auto;border-radius:0 0 14px 0;
-    transform:translateX(-108%);transition:transform .22s ease;box-shadow:2px 0 14px rgba(0,0,0,.18);z-index:81}
-  .side.open{transform:none}
-  #sideBtn{display:flex;align-items:center;justify-content:center;position:fixed;left:10px;top:9px;z-index:83;
-    width:44px;height:44px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;
-    font-family:inherit;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .topbar{padding-left:58px!important}
+  .side{width:160px;top:58px;bottom:auto;max-height:calc(100vh - 68px);overflow-y:auto;border-radius:0 0 14px 0;padding-top:0}
   a.pdfbtn{display:inline-block;text-align:center;text-decoration:none}
 }</style>
 </head>
@@ -2248,13 +2252,16 @@ window.__PDFS={};
   var side=document.querySelector('.side');
   if(!side){ return; }
   var btn=document.createElement('button');
-  btn.id='sideBtn'; btn.type='button'; btn.textContent='\u2630';
+  btn.id='sideBtn'; btn.type='button';
   document.body.appendChild(btn);
-  function sync(){ var open=side.classList.contains('open');
+  function sync(){
+    var open=document.body.classList.contains('sideopen');
     btn.textContent = open ? '\u2715' : '\u2630';
-    btn.setAttribute('aria-label', open ? '收起讲义目录' : '展开讲义目录'); }
-  btn.addEventListener('click',function(){ side.classList.toggle('open'); sync(); });
-  sync();
+    btn.setAttribute('aria-label', open ? '收起讲义目录' : '展开讲义目录');
+  }
+  function setOpen(v){ document.body.classList.toggle('sideopen', !!v); sync(); }
+  if(window.matchMedia('(min-width:561px)').matches){ setOpen(true); } else { sync(); }
+  btn.addEventListener('click',function(){ setOpen(!document.body.classList.contains('sideopen')); });
 })();
 </script>
 </body>
